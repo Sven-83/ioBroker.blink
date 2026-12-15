@@ -40,6 +40,7 @@ __export(config_exports, {
   autoSnapshotWeeks: () => autoSnapshotWeeks,
   ffmpegCommand: () => ffmpegCommand,
   imageRetentionHours: () => imageRetentionHours,
+  isUnusedPin: () => isUnusedPin,
   liveBindAddress: () => liveBindAddress,
   liveMaxSeconds: () => liveMaxSeconds,
   livePort: () => livePort,
@@ -163,6 +164,9 @@ function normalizePin(value) {
   const pin = typeof value === "string" ? value.replace(/\s+/g, "") : "";
   return /^\d{4,8}$/.test(pin) ? pin : void 0;
 }
+function isUnusedPin(value, sessionRestored) {
+  return sessionRestored && typeof value === "string" && value !== "";
+}
 const TEST_ORIGIN_ENV = "BLINK_TEST_ORIGIN";
 function testOrigin(value) {
   return value && /^http:\/\/127\.0\.0\.1:\d{1,5}$/.test(value) ? value : void 0;
@@ -191,6 +195,7 @@ function testOrigin(value) {
   autoSnapshotWeeks,
   ffmpegCommand,
   imageRetentionHours,
+  isUnusedPin,
   liveBindAddress,
   liveMaxSeconds,
   livePort,

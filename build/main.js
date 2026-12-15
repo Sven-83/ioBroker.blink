@@ -529,6 +529,11 @@ class Blink extends utils.Adapter {
       }
       this.session = (0, import_session_store.decodeSession)((_b = await this.getStateAsync("auth.session")) == null ? void 0 : _b.val, this.codec);
       if (this.session) {
+        if ((0, import_config.isUnusedPin)(this.config.pin, true)) {
+          this.log.info("Removing an unused 2FA code from the settings - the adapter restarts once");
+          await this.updateConfig({ pin: "" });
+          return;
+        }
         await this.online();
         return;
       }

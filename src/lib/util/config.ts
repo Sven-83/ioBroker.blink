@@ -223,6 +223,17 @@ export function normalizePin(value: unknown): string | undefined {
     return /^\d{4,8}$/.test(pin) ? pin : undefined;
 }
 
+/**
+ * A 2FA code left in the settings while a stored session is used: it is no longer needed and is removed.
+ * Any non-empty value counts - a code saved before it was encrypted (before 11.11.2026) reads back as garbage.
+ *
+ * @param value - Configured 2FA code
+ * @param sessionRestored - The stored session is used, no login waits for a code
+ */
+export function isUnusedPin(value: unknown, sessionRestored: boolean): boolean {
+    return sessionRestored && typeof value === 'string' && value !== '';
+}
+
 /** Environment variable that points the client to a local fake cloud (integration test only) */
 export const TEST_ORIGIN_ENV = 'BLINK_TEST_ORIGIN';
 

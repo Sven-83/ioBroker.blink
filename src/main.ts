@@ -61,6 +61,7 @@ import {
     liveMaxSeconds,
     livePort,
     normalizeEmail,
+    isUnusedPin,
     normalizePin,
     notifyInstance,
     notifyUsers,
@@ -569,6 +570,12 @@ class Blink extends utils.Adapter {
 
             this.session = decodeSession((await this.getStateAsync('auth.session'))?.val, this.codec);
             if (this.session) {
+                if (isUnusedPin(this.config.pin, true)) {
+                    // left over from an earlier login; stored before 11.11.2026 it is even unencrypted
+                    this.log.info('Removing an unused 2FA code from the settings - the adapter restarts once');
+                    await this.updateConfig({ pin: '' });
+                    return;
+                }
                 await this.online();
                 return;
             }

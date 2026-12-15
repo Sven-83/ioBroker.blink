@@ -145,6 +145,7 @@ Use at your own risk.
 - Optional battery warning through Telegram (text only)
 - Serial numbers are no longer stored as states; the 2FA code is stored encrypted
 - Live image without a time limit possible (time limit 0); it still ends without a viewer
+- A 2FA code left in the settings is removed at the next start (older installs kept it unencrypted)
 
 ## License
 MIT License

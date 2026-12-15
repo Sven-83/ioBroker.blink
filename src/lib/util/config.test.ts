@@ -22,6 +22,7 @@ import {
     liveMaxSeconds,
     livePort,
     normalizeEmail,
+    isUnusedPin,
     normalizePin,
     notifyInstance,
     notifyUsers,
@@ -137,6 +138,14 @@ describe('util/config', () => {
         expect(normalizePin('12ab56')).to.equal(undefined);
         expect(normalizePin('123')).to.equal(undefined);
         expect(normalizePin(undefined)).to.equal(undefined);
+    });
+
+    it('treats a code left in the settings as unused once the stored session is used', () => {
+        expect(isUnusedPin('123456', true)).to.equal(true);
+        expect(isUnusedPin('\u0007x', true)).to.equal(true); // code saved before encryption reads back as garbage
+        expect(isUnusedPin('123456', false)).to.equal(false);
+        expect(isUnusedPin('', true)).to.equal(false);
+        expect(isUnusedPin(undefined, true)).to.equal(false);
     });
 });
 
