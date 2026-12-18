@@ -774,6 +774,100 @@ body {
         transform: rotate(360deg);
     }
 }
+/* ---------------------------------------------------------------- narrow screen (phone): one network at a time */
+/* body.narrow is set by js/app.js below 620 px (NARROW_MAX): gold switch like the light pages, head stacked, 2 columns */
+.narrow .wrap {
+    padding: 8px 14px;
+}
+.narrow .topbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+}
+.narrow .topbar-right {
+    margin-left: 0;
+}
+.narrow .tabs {
+    flex-wrap: nowrap;
+    gap: 2px;
+    padding: 4px;
+    border-radius: 999px;
+    background: #0e1612;
+    border: 1px solid var(--border-brass);
+}
+.narrow .tab {
+    flex: 1 1 0;
+    min-width: 0;
+    justify-content: center;
+    gap: 6px;
+    min-height: 38px;
+    padding: 0 8px;
+    border: 0;
+    border-radius: 999px;
+    background: none;
+    color: var(--text-dim);
+    font-size: 14px;
+    transition:
+        background 0.3s,
+        color 0.3s;
+}
+.narrow .tab.active {
+    background: linear-gradient(180deg, #f7cf6a, #e2a93b);
+    color: #1a1a1c;
+}
+.narrow .tab-count,
+.narrow .tab .net-dot {
+    display: none;
+}
+.narrow .tab .net-dot.armed {
+    display: block;
+    order: 2;
+    width: 7px;
+    height: 7px;
+    border: 0;
+    background: var(--ember);
+    animation: none;
+}
+.narrow .net-head {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    padding: 8px 2px 4px;
+    background: none;
+    border: 0;
+}
+.narrow .net-name {
+    font-size: 26px;
+}
+.narrow .head-actions {
+    flex-direction: column-reverse;
+    align-items: stretch;
+    gap: 6px;
+}
+.narrow .head-buttons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+}
+.narrow .head-buttons .btn {
+    min-height: 44px;
+}
+.narrow .with-all {
+    padding: 0;
+}
+.narrow .net-grid {
+    grid-template-columns: 1fr 1fr;
+    padding-bottom: 16px;
+}
+.narrow .cam-name {
+    white-space: normal;
+    line-height: 1.2;
+}
+.narrow .sections {
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
     * {
         animation: none !important;

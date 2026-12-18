@@ -34,6 +34,10 @@
     let structure = '';
     let activeNetwork = Number(remember(TAB_KEY)) || 0;
     let view = fixedView || (remember(VIEW_KEY) === 'tabs' ? 'tabs' : 'all');
+    /** narrow screen (phone, folded iPhone app): always one network at a time, the choice is not stored */
+    const NARROW_MAX = 620;
+    const SWIPE_MIN = 60;
+    const narrowQuery = window.matchMedia ? window.matchMedia(`(max-width: ${NARROW_MAX}px)`) : null;
     /** network id -> section context */
     const sections = new Map();
     /** camera id -> card context */
@@ -249,11 +253,7 @@
         tab.innerHTML = '<span class="net-dot"></span><span class="tab-name"></span><span class="tab-count"></span>';
         tab.querySelector('.tab-name').textContent = group.name;
         tab.querySelector('.tab-count').textContent = String(group.cameras.length);
-        onActivate(tab, () => {
-            activeNetwork = group.id;
-            remember(TAB_KEY, String(group.id));
-            update();
-        });
+        onActivate(tab, () => selectNetwork(group.id));
         return tab;
     }
 
@@ -381,6 +381,62 @@
 
     // ------------------------------------------------------------ view
 
+    function isNarrow() {
+        return !!narrowQuery && narrowQuery.matches;
+    }
+
+    /** view on the screen: the narrow screen always shows the tabs */
+    function shownView() {
+        return isNarrow() ? 'tabs' : view;
+    }
+
+    function selectNetwork(id) {
+        activeNetwork = id;
+        remember(TAB_KEY, String(id));
+        update();
+    }
+
+    /** narrow screen: swiping the cameras sideways changes the network; the swipe does not also press a button */
+    function setupSwipe() {
+        const area = $('sections');
+        let start = null;
+        let swiped = false;
+        area.addEventListener('pointerdown', e => {
+            start = isNarrow() && e.isPrimary ? { x: e.clientX, y: e.clientY } : null;
+        });
+        area.addEventListener('pointercancel', () => {
+            start = null;
+        });
+        area.addEventListener('pointerup', e => {
+            if (!start) {
+                return;
+            }
+            const dx = e.clientX - start.x;
+            const dy = e.clientY - start.y;
+            start = null;
+            if (Math.abs(dx) < SWIPE_MIN || Math.abs(dy) > Math.abs(dx) * 0.6) {
+                return;
+            }
+            const index = groups.findIndex(group => group.id === activeNetwork);
+            const next = groups[index + (dx < 0 ? 1 : -1)];
+            if (next) {
+                swiped = true;
+                setTimeout(() => (swiped = false), 0);
+                selectNetwork(next.id);
+            }
+        });
+        area.addEventListener(
+            'click',
+            e => {
+                if (swiped) {
+                    e.stopPropagation();
+                    e.preventDefault();
+                }
+            },
+            true,
+        );
+    }
+
     function setView(next) {
         view = next;
         if (!fixedView) {
@@ -392,9 +448,10 @@
 
     /** Overview: columns so that all bands fit the height of the page */
     function layout() {
-        document.body.classList.toggle('view-all', view === 'all');
+        document.body.classList.toggle('view-all', shownView() === 'all');
+        document.body.classList.toggle('narrow', isNarrow());
         const container = $('sections');
-        if (view !== 'all') {
+        if (shownView() !== 'all') {
             container.style.removeProperty('--cols');
             return;
         }
@@ -412,9 +469,9 @@
     function update() {
         const now = Date.now();
         const toggle = $('view-toggle');
-        toggle.classList.toggle('hidden', !!fixedView || groups.length < 2);
+        toggle.classList.toggle('hidden', !!fixedView || groups.length < 2 || isNarrow());
         toggle.textContent = C.t(lang, view === 'all' ? 'viewTabs' : 'viewAll');
-        $('tabs').classList.toggle('hidden', view === 'all');
+        $('tabs').classList.toggle('hidden', shownView() === 'all');
         for (const tab of $('tabs').children) {
             const id = Number(tab.dataset.net);
             tab.classList.toggle('active', id === activeNetwork);
@@ -422,7 +479,7 @@
             tab.querySelector('.net-dot').className = `net-dot${val(`networks.${id}.armed`) === true ? ' armed' : ''}`;
         }
         for (const section of sections.values()) {
-            section.element.classList.toggle('hidden', view !== 'all' && section.group.id !== activeNetwork);
+            section.element.classList.toggle('hidden', shownView() !== 'all' && section.group.id !== activeNetwork);
             updateSection(section);
         }
         for (const card of cards.values()) {
@@ -740,9 +797,22 @@
         onActivate($('clip-close'), closeClip);
         onActivate($('view-toggle'), () => setView(view === 'all' ? 'tabs' : 'all'));
         setupPin();
+        setupSwipe();
+        if (narrowQuery) {
+            narrowQuery.addEventListener('change', () => {
+                layout();
+                update();
+            });
+        }
         layout();
+        // the iPhone app folds and unfolds by resizing the frame: tabs (narrow) or overview (wide) follow the width
+        let wasNarrow = isNarrow();
         window.addEventListener('resize', () => {
             layout();
+            if (isNarrow() !== wasNarrow) {
+                wasNarrow = isNarrow();
+                update();
+            }
         });
         window.addEventListener('online', retryFailedImages);
         document.addEventListener('visibilitychange', () => {
