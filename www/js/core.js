@@ -382,7 +382,8 @@
 
     /**
      * Address of the live image from the answer of liveStart. The live server of the adapter runs on the same
-     * host as the web adapter, on its own port, and only speaks http.
+     * host as the web adapter, on its own port, and only speaks http. A proxy in front of the page (it marks the
+     * answer with proxied: true) forwards /live/ itself: then the image comes from the page's own origin.
      *
      * @param {{protocol: string, hostname: string}} location - window.location
      * @param {unknown} access - Answer of liveStart
@@ -392,11 +393,14 @@
         if (!access || typeof access !== 'object') {
             return '';
         }
-        const { port, path } = /** @type {{port?: unknown, path?: unknown}} */ (access);
-        if (typeof port !== 'number' || !Number.isInteger(port) || port <= 0 || port > 65535) {
+        const { port, path, proxied } = /** @type {{port?: unknown, path?: unknown, proxied?: unknown}} */ (access);
+        if (typeof path !== 'string' || !/^\/live\/\d{1,15}\.mjpeg\?token=[0-9a-f]{16,128}$/.test(path)) {
             return '';
         }
-        if (typeof path !== 'string' || !/^\/live\/\d{1,15}\.mjpeg\?token=[0-9a-f]{16,128}$/.test(path)) {
+        if (proxied === true) {
+            return path;
+        }
+        if (typeof port !== 'number' || !Number.isInteger(port) || port <= 0 || port > 65535) {
             return '';
         }
         if (location.protocol !== 'http:' || !location.hostname) {

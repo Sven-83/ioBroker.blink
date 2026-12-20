@@ -153,6 +153,13 @@ describe('camera page core', () => {
         expect(core.liveUrl(page, { ...access, path: '//evil.example/x' })).to.equal('');
         expect(core.liveUrl(page, { ...access, path: '/live/300.mjpeg?token=x' })).to.equal('');
         expect(core.liveUrl(page, null)).to.equal('');
+        // behind a proxy (haus-login): same origin, also with https
+        expect(
+            core.liveUrl({ protocol: 'https:', hostname: 'haus.example.org' }, { ...access, proxied: true }),
+        ).to.equal(access.path);
+        expect(core.liveUrl(page, { ...access, port: 0, proxied: true })).to.equal(access.path);
+        expect(core.liveUrl(page, { ...access, proxied: true, path: '//evil.example/x' })).to.equal('');
+        expect(core.liveUrl(page, { ...access, proxied: 'yes' })).to.equal(`http://192.0.2.10:8766${access.path}`);
     });
 
     it('reads the view from the address', () => {

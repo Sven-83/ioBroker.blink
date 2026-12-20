@@ -146,6 +146,7 @@ Use at your own risk.
 - Serial numbers are no longer stored as states; the 2FA code is stored encrypted
 - Live image without a time limit possible (time limit 0); it still ends without a viewer
 - A 2FA code left in the settings is removed at the next start (older installs kept it unencrypted)
+- Camera page behind a proxy: an answer of liveStart marked `proxied: true` loads the live image from the page's own origin (also https)
 
 ## License
 MIT License
